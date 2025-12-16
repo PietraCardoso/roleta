@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roleta de Penteados Afros</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap');
+
+        body {
+          font-family: 'Montserrat', Arial, sans-serif;
+          background-color: #f5f8fc;
+          color: #1a2a6c;
+          margin: 0;
+          padding: 30px 20px;
+          text-align: center;
+        }
+
+        h1 {
+          font-size: 2.4rem;
+          margin-bottom: 30px;
+        }
+
+        #roletaContainer {
+          position: relative;
+          margin: 0 auto 40px;
+          width: 320px;
+          height: 320px;
+        }
+
+        #roleta {
+          width: 320px;
+          height: 320px;
+          border-radius: 60%;
+          border: 6px solid #1a2a6c;
+          box-shadow: 0 8px 20px rgba(26,42,108,0.15);
+          transition: transform 5s cubic-bezier(0.33, 1, 0.68, 1);
+          position: relative;
+        }
+
+        .texto-fatia {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          font-size: 9px;
+          font-weight: 700;
+          color: white;
+          white-space: nowrap;
+          pointer-events: none;
+        }
+
+        #seta {
+          position: absolute;
+          top: -12px;
+          left: 50%;
+          transform: translateX(-50%) rotate(180deg);
+          width: 0;
+          height: 0;
+          border-left: 14px solid transparent;
+          border-right: 14px solid transparent;
+          border-bottom: 28px solid #1a2a6c;
+          z-index: 10;
+        }
+
+        button {
+          background: linear-gradient(135deg, #3a50e0, #1a2a6c);
+          border: none;
+          padding: 16px 35px;
+          border-radius: 30px;
+          cursor: pointer;
+          font-size: 18px;
+          color: white;
+          font-weight: 700;
+          margin-top: 20px;
+          box-shadow: 0 5px 15px rgba(26,42,108,0.3);
+        }
+
+        #penteado,
+        #novoPenteado {
+          background-color: #e6f0ff;
+          padding: 25px;
+          border-radius: 20px;
+          max-width: 600px;
+          margin: 30px auto;
+          box-shadow: 0 5px 15px rgba(26,42,108,0.1);
+          text-align: left;
+        }
+
+        #novoPenteado input {
+          width: 100%;
+          padding: 12px;
+          margin-bottom: 15px;
+          border-radius: 12px;
+          border: 2px solid #c5d4f5;
+          font-family: 'Montserrat', sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🎯 Roleta de Penteados Afros</h1>
+
+<div id="roletaContainer">
+    <div id="roleta"></div>
+    <div id="seta"></div>
+</div>
+
+<button onclick="girarRoleta()">Girar Roleta</button>
+
+<div id="penteado">
+    Clique em "Girar Roleta" para descobrir seu penteado!
+</div>
+
+<div id="novoPenteado">
+    <h2>➕ Adicionar Novo Penteado</h2>
+    <input id="nomePenteado" placeholder="Nome do penteado" />
+    <p>O passo a passo será gerado automaticamente pelo sistema.</p>
+    <button onclick="adicionarPenteado()">Adicionar à Roleta</button>
+</div>
+
+<script>
+    /* ===== PASSO A PASSO PADRÃO ===== */
+    const passosPadrao = [
+      "Lave e hidrate o cabelo",
+      "Desembarace",
+      "Modele o penteado conforme o estilo escolhido/ divida em mechas",
+      "Finalize com creme ou óleo capilar"
+    ];
+
+    /* ===== LISTA DE PENTEADOS ===== */
+    const penteados = [
+      {
+        nome: "Twist Out",
+        passos: [
+          "Lave e hidrate o cabelo",
+          "Divida em mechas",
+          "Faça os twists",
+          "Deixe secar",
+          "Solte com cuidado"
+        ]
+      },
+      {
+        nome: "Coquinhos",
+        passos: [
+          "Divida o cabelo",
+          "Faça pequenos coques",
+          "Finalize como desejar"
+        ]
+      },
+      {
+        nome: "Afro Puff",
+        passos: [
+          "Hidrate o cabelo",
+          "Prenda em um rabo alto",
+          "Modele o puff"
+        ]
+      }
+    ];
+
+    const cores = ["#2C3E50", "#34495E", "#4A69BD", "#6A89CC", "#60A3BC"];
+    const roleta = document.getElementById("roleta");
+    const resultado = document.getElementById("penteado");
+
+    let girando = false;
+
+    /* ===== CRIAR ROLETA ===== */
+    function criarFatia() {
+      const total = penteados.length;
+      const angulo = 360 / total;
+
+      let gradient = "conic-gradient(";
+      penteados.forEach((p, i) => {
+        gradient += `${cores[i % cores.length]} ${i * angulo}deg ${(i + 1) * angulo}deg, `;
+      });
+      roleta.style.background = gradient.slice(0, -2) + ")";
+
+      criarTextos();
+    }
+
+    function criarTextos() {
+      document.querySelectorAll(".texto-fatia").forEach(e => e.remove());
+
+      const total = penteados.length;
+      const angulo = 360 / total;
+
+      penteados.forEach((p, i) => {
+        const texto = document.createElement("div");
+        texto.className = "texto-fatia";
+        texto.innerText = p.nome;
+
+        texto.style.transform = `
+          rotate(${i * angulo + angulo / 2}deg)
+          translate(0, -120px)
+          rotate(-90deg)
+        `;
+
+        roleta.appendChild(texto);
+      });
+    }
+
+    /* ===== GIRAR ROLETA ===== */
+    function girarRoleta() {
+      if (girando) return;
+      girando = true;
+
+      const giros = 360 * 5 + Math.floor(Math.random() * 360);
+      roleta.style.transform = `rotate(${giros}deg)`;
+
+      setTimeout(() => {
+        const angulo = 360 / penteados.length;
+        const final = giros % 360;
+        const indice = Math.floor((360 - final) / angulo) % penteados.length;
+        mostrarResultado(indice);
+        girando = false;
+      }, 5200);
+    }
+
+    /* ===== MOSTRAR RESULTADO ===== */
+    function mostrarResultado(i) {
+      const p = penteados[i];
+      resultado.innerHTML =
+        `<h2>${p.nome}</h2>
+         <ol>${p.passos.map(x => `<li>${x}</li>`).join("")}</ol>`;
+    }
+
+    /* ===== ADICIONAR PENTEADO (SEM PASSOS) ===== */
+    function adicionarPenteado() {
+      const nome = document.getElementById("nomePenteado").value.trim();
+
+      if (!nome) {
+        alert("Digite o nome do penteado.");
+        return;
+      }
+
+      penteados.push({
+        nome: nome,
+        passos: passosPadrao
+      });
+
+      document.getElementById("nomePenteado").value = "";
+      criarFatia();
+    }
+
+    criarFatia();
+</script>
+
+</body>
+</html>
